@@ -1,0 +1,4 @@
+﻿node_modules/
+*.bak*
+assets/cat.png
+assets/cover.png
