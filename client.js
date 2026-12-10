@@ -141,7 +141,9 @@ window.__ModuleLoader__.load({
       h('div', { className: dotClass(c.decision) }),
       h('div', { style: { flex: '1 1 auto', minWidth: 0 } },
         h('div', { className: 'cog-claim-text' }, c.text || '（正文拿不到）',
-          c.mention === false ? h('span', { className: 'cog-badge' }, '只读不说') : null),
+          c.apply === false
+            ? h('span', { className: 'cog-badge', title: String(c.apply_reason || '') }, '已抑制')
+            : (c.mention === false ? h('span', { className: 'cog-badge' }, '只读不说') : null)),
         h('div', { className: 'cog-why' }, c.reason_why || c.reason_code || '没有理由'),
         claimId === c.claim_id ? h(Detail, { detail }) : null))
 

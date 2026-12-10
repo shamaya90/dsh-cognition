@@ -141,7 +141,8 @@ test('七条规则各一条样例：decision + reason 都对', async () => {
   // 7 unknown_quality
   const vague = addClaim(cfg, { text: '抽取质量不明的一条', assertionType: 'extracted' })
 
-  const { rows } = decide(cfg, { now: NOW, budgetChars: 5000 })
+  // v0.8.0：冲突只在 apply 的 claim 之间跑；这里给个命中 subject 的任务
+  const { rows } = decide(cfg, { now: NOW, task: 'srv docker', budgetChars: 5000 })
   assert.equal(rowOf(rows, blocked.claim_id).decision, 'IGNORE')
   assert.equal(rowOf(rows, blocked.claim_id).reasons[0].code, 'privacy_blocked')
   assert.equal(rowOf(rows, closed.claim_id).decision, 'IGNORE')
@@ -189,9 +190,11 @@ test('预算：20 条 50 字 claim，budgetChars 200 → 前 4 条留下，后�
   const cfg = cfgOf(env)
   const claims = []
   for (let i = 0; i < 20; i += 1) {
-    claims.push(addClaim(cfg, { text: '长'.repeat(50) }))
+    // v0.8.0：只有 USE 且 apply 的行才占预算，所以这里必须是 explicit
+    claims.push(addClaim(cfg, { text: '长'.repeat(50), assertionType: 'explicit' }))
   }
-  const { rows, counts } = decide(cfg, { now: NOW, budgetChars: 200 })
+  // v0.8.0：预算只按 apply 的行算；给个命中所有 claim 的任务
+  const { rows, counts } = decide(cfg, { now: NOW, task: '长长', budgetChars: 200 })
   assert.equal(rows.length, 20)
   const kept = rows.filter((r) => r.decision !== 'IGNORE')
   assert.equal(kept.length, 4, JSON.stringify(counts))

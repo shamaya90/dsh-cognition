@@ -92,7 +92,7 @@ test('compareView：used 全是 USE，skipped 每条都有中文说明，不超�
 
   assert.equal(view.understood.length, 1)
   assert.equal(view.understood[0].claimId, b.claim_id)
-  assert.equal(view.understood[0].reason, 'unrelated')
+  assert.equal(view.understood[0].reason, 'unrelated_to_task')
 
   assert.equal(view.skipped.length, 1)
   assert.equal(view.skipped[0].claimId, c.claim_id)
@@ -100,7 +100,7 @@ test('compareView：used 全是 USE，skipped 每条都有中文说明，不超�
 
   assert.equal(view.explain.length, view.used.length + view.understood.length + view.skipped.length)
   assert.ok(view.explain.some((s) => s.startsWith('选了 ' + a.claim_id) && /任务|用户原话/.test(s)), view.explain.join('\n'))
-  assert.ok(view.explain.some((s) => s.startsWith('理解了但不说 ' + b.claim_id)), view.explain.join('\n'))
+  assert.ok(view.explain.some((s) => s.startsWith('读了不用 ' + b.claim_id)), view.explain.join('\n'))
   const excluded = view.explain.find((s) => s.startsWith('排除 ' + c.claim_id))
   assert.ok(excluded, view.explain.join('\n'))
   assert.match(excluded, /推断|用户原话|待复核/)

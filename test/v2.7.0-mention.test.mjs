@@ -142,6 +142,8 @@ test('decision 与 mention 前完全一致：同 fixture 换 task，只多两个
     const copy = { ...r }
     delete copy.mention
     delete copy.mention_reason
+    delete copy.apply
+    delete copy.apply_reason
     delete copy.task // task 是这一轮的输入，本来就该不同
     return copy
   })
@@ -200,7 +202,7 @@ test('shadow_compare：mentioned / understood / skipped 三组分明', () => {
   assert.equal(quiet.mentioned.length, 0)
   assert.equal(quiet.understood.length, 1, 'USE 但没任务 → 理解了不说')
   assert.equal(quiet.understood[0].claimId, explicit.claim_id)
-  assert.equal(quiet.understood[0].reason, 'no_task')
+  assert.equal(quiet.understood[0].reason, 'unrelated_to_task')
   assert.equal(quiet.skipped.length, 1, 'VERIFY 不算「不说」，算排除')
   assert.equal(quiet.skipped[0].claimId, extracted.claim_id)
 
@@ -210,7 +212,7 @@ test('shadow_compare：mentioned / understood / skipped 三组分明', () => {
   assert.equal(loud.understood.length, 0)
   assert.equal(loud.skipped.length, 1)
   assert.ok(loud.explain.some((s) => s.startsWith('选了 ' + explicit.claim_id)))
-  assert.ok(quiet.explain.some((s) => s.startsWith('理解了但不说 ' + explicit.claim_id)))
+  assert.ok(quiet.explain.some((s) => s.startsWith('读了不用 ' + explicit.claim_id)))
 })
 
 test('turns：claims 带 mention / mention_reason', () => {

@@ -76,6 +76,18 @@
 - **一次性清理** `cog_ledger_purge`（或 `purgeOrphans`）：只动 injections / decisions，删掉手调工具留下的行（injections 既没 `turn` 也没 `turn_decision_ids`；decisions 没被任何 `turn_decision_ids` 引用且没有 `session_id`）。同样先备份，删掉的行先追加进 `archive/<账本>-manual-<日期>.jsonl` 再重写；返回 `deleted + kept = 原行数`。
 - **自动归档**：插件 apply 时检查一次，decisions > 5000 或 injectons / events / feedback > 2000 就自动跑一次「归档」，失败只 warn。
 
+## 核心设计理念：三态——不读 / 读了不用 / 用了不说
+
+记忆不是「读到就得用」，也不是「懂了就得说」。这里把它拆成三层，互不越权：
+
+| 状态 | 标志 | 含义 |
+|---|---|---|
+| **不读** | `decision !== 'USE'` | 证据不够、过期、冲突、被隐私阻断——这轮根本不看它。 |
+| **读了不用** | `apply: false` | 看懂了，但它不左右这一轮的理解：不进上下文、不占预算、不参与本轮冲突判定；只在 `decisions.jsonl` 留一笔抑制记录。 |
+| **用了不说** | `apply: true, mention: false` | 可以左右理解，但没对上当前话题，不主动提。 |
+
+`apply` 由 decision 和 mention 共同决定：非 USE 一律 `false`（`not_use`，隐私阻断是 `privacy_blocked`）；USE 且任务命中 / 规矩常驻才是 `true`（`task_match` / `rule_always`）；USE 但没命中是 `false`（`unrelated_to_task`）。注入只拼 `apply && mention` 的行；这一轮被压下去的 claim 记进 `injections.jsonl` 的 `suppressed`。
+
 ## mention：理解归理解，说不说另判
 
 > 一个 AI 可以很了解你，却不懂得什么时候**不必表现得那么了解**。

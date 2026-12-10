@@ -93,6 +93,8 @@ test('buildTurnsView：两条 injection + 三条 decisions 正确分组，缺的
   assert.deepEqual(view[0].claims[0], {
     claim_id: 'cl_2',
     decision: 'IGNORE',
+    apply: false,
+    apply_reason: 'not_use',
     mention: false,
     mention_reason: '',
     reason_code: 'over_budget',
