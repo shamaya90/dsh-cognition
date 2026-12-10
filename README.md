@@ -98,6 +98,7 @@
   - 任务里真的提到它（中文 bigram 覆盖 ≥ 0.25，或 claim 的 subject 出现在任务里）→ 说（`task_match`）。
   - 只有**规矩 / 约定**（`kind === 'rule'` 的明确表示）才允许在无关任务里默认带出来（`rule_always`）。
   - 其它显式 claim（偏好 / 事实 / 观点…）一律先过 `task_match`，没对上就不说（`unrelated`）——内容再对，跟当前话题无关也不提。
+- 间接请求也算：生成类任务（写 / 起草 / 总结 / 报告 / 文章 / 说明 / 邮件 / 方案 / 改稿）里，若 claim 是 `preference` / `rule` 且带 风格 / 表达 / 详细 / 简洁 / 长度 / 格式 / 语气 / 汉字 之一，按 `task_intent_style` 激活；被标 `superseded` 的旧主张不再参与判定与冲突。
 
 注入只拼 `mention: true` 的行；全都不说时注入 0 字符，但这一轮仍记一条 `chars:0` 的 injection。`cog_shadow_compare` 分三组：`mentioned`（会进正文）、`understood`（USE 但不说）、`skipped`（其余）；会话页里 `mention:false` 的 claim 带一个灰角标「只读不说」。
 
