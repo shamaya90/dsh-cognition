@@ -13,7 +13,7 @@
 - 读取，不意味着必须使用。
 - 使用，不意味着必须提及。
 - 理解，不意味着必须解释。
-- 保持连续性，不意味着被历史束缚。**
+- 保持连续性，不意味着被历史束缚。
 
 这条是全层的判据：**了解不等于表现**。衡量一个认知层，看它什么时候闭嘴，记住多少可以往后放。
 
@@ -76,7 +76,7 @@
 - **一次性清理** `cog_ledger_purge`（或 `purgeOrphans`）：只动 injections / decisions，删掉手调工具留下的行（injections 既没 `turn` 也没 `turn_decision_ids`；decisions 没被任何 `turn_decision_ids` 引用且没有 `session_id`）。同样先备份，删掉的行先追加进 `archive/<账本>-manual-<日期>.jsonl` 再重写；返回 `deleted + kept = 原行数`。
 - **自动归档**：插件 apply 时检查一次，decisions > 5000 或 injectons / events / feedback > 2000 就自动跑一次「归档」，失败只 warn。
 
-## 核心设计理念：三态——不读 / 读了不用 / 用了不说
+## 三态：不读 / 读了不用 / 用了不说
 
 记忆不是「读到就得用」，也不是「懂了就得说」。这里把它拆成三层，互不越权：
 
@@ -88,11 +88,9 @@
 
 `apply` 由 decision 和 mention 共同决定：非 USE 一律 `false`（`not_use`，隐私阻断是 `privacy_blocked`）；USE 且任务命中 / 规矩常驻才是 `true`（`task_match` / `rule_always`）；USE 但没命中是 `false`（`unrelated_to_task`）。注入只拼 `apply && mention` 的行；这一轮被压下去的 claim 记进 `injections.jsonl` 的 `suppressed`。
 
-## mention：理解归理解，说不说另判
+### mention 的判定细则
 
-> 一个 AI 可以很了解你，却不懂得什么时候**不必表现得那么了解**。
-
-所以这里有两个决策，不是一件事：
+两个决策，不是一件事：
 
 - **decision**（USE / VERIFY / IGNORE / CONFLICT）：这条记忆现在能不能用、可不可信。规则、排序、预算一个字节都不因为 mention 改。
 - **mention**（true / false + 理由）：这条记忆**要不要说出口**。只有 USE 的行才谈得上「说」：
